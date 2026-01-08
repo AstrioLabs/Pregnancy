@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pregnancy Check Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #fce4ec 0%, #e1f5fe 100%);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            overflow: hidden;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .subtext {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f8bbd0 0%, #b3e5fc 100%);
+            color: #333;
+            border: none;
+            padding: 16px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 12px rgba(248, 187, 208, 0.3);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(248, 187, 208, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #999;
+            margin-top: 24px;
+        }
+
+        .fingerprint-area {
+            width: 200px;
+            height: 200px;
+            margin: 32px auto;
+            background: linear-gradient(135deg, #fce4ec 0%, #e1f5fe 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fingerprint-area:active {
+            transform: scale(0.98);
+        }
+
+        .fingerprint-icon {
+            width: 100px;
+            height: 100px;
+            fill: rgba(51, 51, 51, 0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .scanning-overlay {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+            animation: scan 1.5s ease-in-out infinite;
+            display: none;
+        }
+
+        .scanning-overlay.active {
+            display: block;
+        }
+
+        @keyframes scan {
+            0% {
+                top: -100%;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+
+        .progress-container {
+            width: 100%;
+            margin: 24px auto;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f8bbd0 0%, #b3e5fc 100%);
+            border-radius: 50px;
+            transition: width 0.15s ease-out;
+        }
+
+        .scan-counter {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin: 16px 0;
+            min-height: 40px;
+        }
+
+        .instruction-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 16px;
+        }
+
+        .result-image {
+            width: 180px;
+            height: 180px;
+            margin: 24px auto;
+            background: linear-gradient(135deg, #fce4ec 0%, #e1f5fe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            overflow: hidden;
+        }
+
+        .result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .result-text {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f8bbd0 0%, #b3e5fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 24px 0;
+        }
+
+        .restart-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: #999;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-link:hover {
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .falling-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-emoji {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                top: -50px;
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                top: 100vh;
+                opacity: 0;
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="falling-container" id="fallingContainer"></div>
+    
+    <div class="container">
+        <!-- Screen 1: Landing -->
+        <div class="screen active" id="screen1">
+            <div class="card">
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=800&h=600&fit=crop" alt="Baby theme" onerror="this.style.display='none'; this.parentElement.innerHTML='👶'">
+                </div>
+                <h1>Pregnancy Check</h1>
+                <p class="subtext">Quick demo scan</p>
+                <button class="btn" onclick="goToScreen(2)">Continue</button>
+                <p class="disclaimer">Demo only. Not a medical tool.</p>
+            </div>
+        </div>
+
+        <!-- Screen 2: Scan -->
+        <div class="screen" id="screen2">
+            <div class="card">
+                <h2>Scan the finger</h2>
+                <p class="subtext">Place your finger on the scanner and hold.</p>
+                
+                <div class="fingerprint-area" id="fingerprintArea">
+                    <svg class="fingerprint-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 1C8.13 1 5 4.13 5 8c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-3.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zm0 2c2.76 0 5 2.24 5 5 0 1.89-1.08 3.53-2.65 4.36-.3.16-.35.47-.35.64v2h-4v-2c0-.17-.05-.48-.35-.64C8.08 11.53 7 9.89 7 8c0-2.76 2.24-5 5-5z"/>
+                        <path d="M12 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                    </svg>
+                    <div class="scanning-overlay" id="scanOverlay"></div>
+                </div>
+
+                <div class="scan-counter" id="scanCounter"></div>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <p class="instruction-text">Tap and hold the scanner to fill the progress bar</p>
+                <p class="disclaimer">Demo only. Not a medical tool.</p>
+            </div>
+        </div>
+
+        <!-- Screen 3: Result -->
+        <div class="screen" id="screen3">
+            <div class="card">
+                <h2>Result</h2>
+                <div class="result-image">
+                    <img src="baby.jpg" alt="Baby girl" onerror="this.style.display='none'; this.parentElement.innerHTML='👧'">
+                </div>
+                <div class="result-text">It's a girl</div>
+                <a href="#" class="restart-link" onclick="restart(); return false;">Restart</a>
+                <p class="disclaimer">Demo only. Not a medical tool.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let progress = 0;
+        let isScanning = false;
+        let scanInterval = null;
+        let decayInterval = null;
+
+        function goToScreen(screenNumber) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            setTimeout(() => {
+                document.getElementById(`screen${screenNumber}`).classList.add('active');
+                if (screenNumber === 3) {
+                    startFallingEmojis();
+                }
+            }, 100);
+        }
+
+        function updateProgress(value) {
+            progress = Math.max(0, Math.min(100, value));
+            const progressFill = document.getElementById('progressFill');
+            const scanCounter = document.getElementById('scanCounter');
+            const scanOverlay = document.getElementById('scanOverlay');
+            
+            progressFill.style.width = `${progress}%`;
+            scanCounter.textContent = `${Math.floor(progress)}%`;
+            
+            if (progress > 0) {
+                scanOverlay.classList.add('active');
+            } else {
+                scanOverlay.classList.remove('active');
+            }
+            
+            if (progress >= 100) {
+                stopScanning();
+                setTimeout(() => {
+                    goToScreen(3);
+                    resetScan();
+                }, 500);
+            }
+        }
+
+        function startScanning() {
+            if (isScanning) return;
+            isScanning = true;
+            
+            if (decayInterval) {
+                clearInterval(decayInterval);
+                decayInterval = null;
+            }
+            
+            scanInterval = setInterval(() => {
+                updateProgress(progress + 2);
+            }, 50);
+        }
+
+        function stopScanning() {
+            isScanning = false;
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+            }
+            
+            if (progress < 100 && progress > 0) {
+                decayInterval = setInterval(() => {
+                    updateProgress(progress - 1);
+                    if (progress <= 0) {
+                        clearInterval(decayInterval);
+                        decayInterval = null;
+                    }
+                }, 100);
+            }
+        }
+
+        function resetScan() {
+            progress = 0;
+            isScanning = false;
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+            }
+            if (decayInterval) {
+                clearInterval(decayInterval);
+                decayInterval = null;
+            }
+            const progressFill = document.getElementById('progressFill');
+            const scanCounter = document.getElementById('scanCounter');
+            const scanOverlay = document.getElementById('scanOverlay');
+            
+            progressFill.style.width = '0%';
+            scanCounter.textContent = '';
+            scanOverlay.classList.remove('active');
+        }
+
+        function restart() {
+            resetScan();
+            stopFallingEmojis();
+            goToScreen(1);
+        }
+
+        // Touch and mouse events for fingerprint area
+        const fingerprintArea = document.getElementById('fingerprintArea');
+        
+        fingerprintArea.addEventListener('mousedown', startScanning);
+        fingerprintArea.addEventListener('mouseup', stopScanning);
+        fingerprintArea.addEventListener('mouseleave', stopScanning);
+        
+        fingerprintArea.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startScanning();
+        });
+        
+        fingerprintArea.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            stopScanning();
+        });
+        
+        fingerprintArea.addEventListener('touchcancel', (e) => {
+            e.preventDefault();
+            stopScanning();
+        });
+
+        // Falling emojis
+        let fallingInterval = null;
+        const babyEmojis = ['🍼', '💕', '💖', '🎀', '🧸', '🌸', '💗', '✨', '🧸', '🧸', '🎀', '🎀'];
+
+        function createFallingEmoji() {
+            const container = document.getElementById('fallingContainer');
+            const emoji = document.createElement('div');
+            emoji.className = 'falling-emoji';
+            emoji.textContent = babyEmojis[Math.floor(Math.random() * babyEmojis.length)];
+            emoji.style.left = Math.random() * 100 + '%';
+            emoji.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            
+            if (Math.random() > 0.5) {
+                emoji.style.animation += ', rotate ' + (Math.random() * 3 + 2) + 's linear infinite';
+            }
+            
+            container.appendChild(emoji);
+            
+            setTimeout(() => {
+                emoji.remove();
+            }, 5000);
+        }
+
+        function startFallingEmojis() {
+            stopFallingEmojis();
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(createFallingEmoji, i * 100);
+            }
+            
+            fallingInterval = setInterval(createFallingEmoji, 300);
+        }
+
+        function stopFallingEmojis() {
+            if (fallingInterval) {
+                clearInterval(fallingInterval);
+                fallingInterval = null;
+            }
+            const container = document.getElementById('fallingContainer');
+            container.innerHTML = '';
+        }
+    </script>
+</body>
+</html>
